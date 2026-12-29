@@ -53,6 +53,13 @@ describe('arama', () => {
     expect(names('zzz')).toEqual([])
     expect(fold('  ')).toBe('')
   })
+  test('oyundan okunan eşya: unique adıyla, rare türüyle, magic çözülen türüyle', () => {
+    const page = (rarity: string, name: string | undefined, title: string, base = title) => ix.forItem({ rarity, name, title, base })?.page
+    expect(page('Unique', 'Headhunter', 'Heavy Belt')).toBe('Headhunter')
+    expect(page('Rare', 'Headhunter', 'Heavy Belt')).toBe('Heavy Belt')
+    expect(page('Magic', undefined, 'Sturdy Heavy Belt of the Bear', 'Heavy Belt')).toBe('Heavy Belt')
+    expect(page('Currency', undefined, 'Unknown Thing')).toBeUndefined()
+  })
   test('mod metninde bulunan satırı gösterir', () => expect(ix.search('modifiers 60 seconds')[0]).toMatchObject({ entry: { name: 'Headhunter' }, line: 'gain its Modifiers for 60 seconds' }))
 })
 

@@ -13,6 +13,7 @@ The listings in the first screenshot are sample data.
 ## Features
 
 - **Price check** (`Ctrl+D` over an item): picks the important mods, searches the official trade site and shows a price range. Suspiciously cheap listings are marked and left out.
+- **What does this do?** (`Ctrl+Shift+W` over an item): opens the item's wiki page in the Codex, with its effect, where it drops and a link to the full page.
 - **Item Codex** (`Ctrl+Shift+F`): search by name, base type or mod text to see stats, where an item drops, and recipes.
 - **Exchange Rates** (`Ctrl+Shift+E`): converter and price list for currency, runes, essences, omens and more.
 - **Settings** (`Ctrl+Alt+Shift+D`): language (English, Turkish), league, hotkeys, listing type and mod tolerance.
@@ -37,6 +38,8 @@ npm test
 npm run typecheck
 npm run dist       # build the installer into dist/
 ```
+
+On Windows you can also double-click `Test.cmd` to build and start the app without installing it.
 
 The installer is not code signed, so Windows SmartScreen may warn about an unknown publisher.
 

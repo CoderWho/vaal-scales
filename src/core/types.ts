@@ -15,6 +15,7 @@ export interface ParsedItem {
   itemClass: string
   rarity: Rarity
   name?: string // yalnızca rare/unique ismi
+  title: string // oyunda yazan son başlık satırı, tür çözülmeden önce
   base: string
   itemLevel?: number
   quality?: number
@@ -87,6 +88,7 @@ export interface Settings {
   lang: Lang
   league: string
   hotkey: string
+  infoKey: string
   codexKey: string
   ratesKey: string
   status: 'securable' | 'available' | 'any'

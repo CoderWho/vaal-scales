@@ -41,6 +41,7 @@ export function parseItem(raw: string, bases: BaseIndex): ParsedItem {
   const item: ParsedItem = {
     itemClass, rarity,
     name: named ? title[0] : undefined,
+    title: title[title.length - 1]!.replace(/^Superior /, ''),
     base: bases.resolve(title[title.length - 1]!),
     props: {}, mods: [],
     corrupted: false, mirrored: false, sanctified: false, unidentified: false,

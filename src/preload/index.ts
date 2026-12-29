@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
-const events = ['check', 'loading', 'toast', 'settings', 'codex', 'rates', 'lang'] as const
+const events = ['check', 'loading', 'toast', 'settings', 'codex', 'rates', 'lang', 'info'] as const
 const calls = ['search', 'paste', 'settings:get', 'settings:set', 'close', 'open', 'lang', 'rates', 'wiki:search', 'wiki:find', 'wiki:page'] as const
 
 contextBridge.exposeInMainWorld('vaal', {

@@ -2,6 +2,9 @@
 const { app, BrowserWindow, clipboard } = require('electron')
 const { spawn } = require('node:child_process')
 const { join } = require('node:path')
+// Deneme odağı alır ve tuş basar: oyun oynanırken çalışmasın.
+if (/PathOfExile/i.test(require('node:child_process').execFileSync('tasklist', { encoding: 'utf8' }))) { console.log('ATLANDI: Path of Exile açık'); process.exit(2) }
+process.env.VAAL_TEST_TITLE = 'Vaal Scales Fake Game'
 const wait = ms => new Promise(r => setTimeout(r, ms))
 app.setPath('userData', join(app.getPath('temp'), 'vaal-tartisi-demo'))
 const { OverlayController } = require('electron-overlay-window')
@@ -43,5 +46,12 @@ app.whenReady().then(async () => {
     uIOhook.keyTap(UiohookKey.E, [UiohookKey.Ctrl, UiohookKey.Shift]); await wait(1500)
     console.log("kurlar:", JSON.stringify(await js("document.querySelector('.convert')?.innerText")), "overlay odakta:", win.isFocused())
     await js("dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))"); await wait(400)
+    if (!OverlayController.targetHasFocus) return
+    uIOhook.keyTap(UiohookKey.W, [UiohookKey.Ctrl, UiohookKey.Shift])
+    for (let n = 0; n < 40 && !(await js("!!document.querySelector('.sheet, .hit')")); n++) await wait(150)
+    console.log('imleçteki eşya:', JSON.stringify(await js("document.querySelector('#panel').innerText.slice(0, 400)")), 'pano:', (await clipboard.readText()) === before)
+    if (process.argv.at(-1).endsWith('.png')) require('node:fs').writeFileSync(process.argv.at(-1), (await win.webContents.capturePage()).toPNG())
+    await js("dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))"); await wait(300)
+    console.log('Esc: oyun odakta', OverlayController.targetHasFocus)
   } finally { app.quit(); setTimeout(() => game.kill(), 100) }
 })

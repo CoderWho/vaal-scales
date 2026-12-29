@@ -12,7 +12,7 @@ import { samples } from '../tests/samples'
 
 const dir = join(tmpdir(), 'vaal-tartisi-live')
 const d = await loadTradeData(dir)
-const settings = { league: d.leagues[0]!, lang: 'en' as const, hotkey: '', codexKey: '', status: 'securable' as const, tolerance: 10 }
+const settings = { league: d.leagues[0]!, lang: 'en' as const, hotkey: '', infoKey: '', ratesKey: '', codexKey: '', status: 'securable' as const, tolerance: 10 }
 const market = new Market(dir)
 await market.ready(settings.league)
 console.log(settings.league, '1 div =', market.divineRate.toFixed(1), 'ex')

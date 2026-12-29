@@ -15,7 +15,8 @@ import { clean, readSettings, writeSettings } from './settings'
 import { loadTradeData, search } from './trade'
 import { Wiki, WIKI } from './wiki'
 
-const GAME_TITLE = 'Path of Exile 2'
+// Overlay testi başka bir ada bağlanır; böylece açık olan gerçek oyuna asla dokunmaz.
+const GAME_TITLE = (!app.isPackaged && process.env.VAAL_TEST_TITLE) || 'Path of Exile 2'
 const PANEL_KEY = 'Ctrl+Alt+Shift+D'
 const demo = process.argv.includes('--demo')
 if (demo) app.setPath('userData', join(app.getPath('temp'), 'vaal-tartisi-demo'))
@@ -67,15 +68,25 @@ function describe(e: unknown): string {
   return L.unexpected
 }
 
-async function onHotkey(): Promise<void> {
+async function onHotkey(hotkey: string, then: (text: string, side: 'left' | 'right') => Promise<void>): Promise<void> {
   const cursor = screen.getCursorScreenPoint()
   const bounds = win.getBounds()
   const side = cursor.x > bounds.x + bounds.width / 2 ? 'left' : 'right'
-  const text = await copyItem(settings.hotkey)
+  const text = await copyItem(hotkey)
   if (!text) return send('toast', L.noItem)
   send('loading', side)
   OverlayController.activateOverlay()
-  send('check', await check(text, side))
+  await then(text, side)
+}
+const showPrice = async (text: string, side: 'left' | 'right') => send('check', await check(text, side))
+
+/** İmleçteki eşyanın rehber sayfası. Listede yoksa adı wiki'nin tamamında aranır. */
+async function showInfo(text: string, side: 'left' | 'right'): Promise<void> {
+  try {
+    const item = parseItem(text.slice(0, 20_000), (await loadEngine()).bases)
+    const page = (await wiki.index()).forItem(item)?.page
+    send('info', { page, query: item.rarity === 'Unique' && item.name ? item.name : item.title })
+  } catch (e) { send('check', { ok: false, side, error: describe(e) } satisfies CheckPayload) }
 }
 
 function openPanel(view: Page): void {
@@ -85,11 +96,12 @@ function openPanel(view: Page): void {
 
 function registerKeys(): void {
   globalShortcut.unregisterAll()
-  const ok = globalShortcut.register(settings.hotkey, () => void onHotkey())
+  const ok = globalShortcut.register(settings.hotkey, () => void onHotkey(settings.hotkey, showPrice))
+  const info = globalShortcut.register(settings.infoKey, () => void onHotkey(settings.infoKey, showInfo))
   const codex = globalShortcut.register(settings.codexKey, () => openPanel('codex'))
   const rates = globalShortcut.register(settings.ratesKey, () => openPanel('rates'))
   globalShortcut.register(PANEL_KEY, () => openPanel('settings'))
-  const taken = !ok ? settings.hotkey : !codex ? settings.codexKey : !rates ? settings.ratesKey : undefined
+  const taken = !ok ? settings.hotkey : !info ? settings.infoKey : !codex ? settings.codexKey : !rates ? settings.ratesKey : undefined
   if (taken) send('toast', L.keyInUse(taken, PANEL_KEY))
 }
 
@@ -112,7 +124,7 @@ function registerIpc(): void {
     if (old.league !== settings.league) void market.ready(settings.league)
     updateTray()
     if (old.lang !== settings.lang) for (const w of BrowserWindow.getAllWindows()) w.webContents.send('lang', settings.lang)
-    if ((old.hotkey !== settings.hotkey || old.codexKey !== settings.codexKey || old.ratesKey !== settings.ratesKey) && OverlayController.targetHasFocus) registerKeys()
+    if ((old.hotkey !== settings.hotkey || old.infoKey !== settings.infoKey || old.codexKey !== settings.codexKey || old.ratesKey !== settings.ratesKey) && OverlayController.targetHasFocus) registerKeys()
     return settings
   })
   handle('lang', () => settings.lang)
@@ -212,7 +224,7 @@ void app.whenReady().then(() => {
       registerKeys()
       send('toast', e.hasAccess === false
         ? L.needsAdmin
-        : L.ready(settings.hotkey, settings.codexKey))
+        : L.ready(settings.hotkey, settings.infoKey))
     })
     // Kısayollar yalnızca oyun öndeyken etkin: başka programların Ctrl+D'sini çalmayız.
     OverlayController.events.on('focus', registerKeys)

@@ -31,6 +31,13 @@ export class Codex {
     if (name) { this.input.value = name; void this.load({ at: 'page', page: name }) }
     else { this.state = this.state.at === 'list' ? this.state : { at: 'list', hits: [] }; if (this.input.value) void this.search() }
   }
+  /** Eşya listesinde olmayan bir adı doğrudan wiki'nin tamamında arar. */
+  startWide(query: string): void {
+    this.start()
+    this.input.value = query
+    this.state = { at: 'list', hits: [], busy: true }
+    void this.wide()
+  }
   focus(): void { if (this.state.at === 'list') { this.input.focus(); this.input.select() } }
   get focused(): boolean { return document.activeElement === this.input }
   restore(): void { this.input.focus() }
@@ -59,7 +66,7 @@ export class Codex {
     const q = this.input.value.trim()
     if (s.error) return [h('p.empty', {}, s.error), h('button.quiet.mid', { onclick: () => void this.search() }, L.retry)]
     if (!q) return [h('p.empty', {}, L.codexHint)]
-    if (s.busy) return [h('p.empty', {}, L.codexLoading)]
+    if (s.busy) return [h('p.empty', {}, L.pageLoading)]
     const rows = this.options(s)
     return [
       !s.hits.length && !s.pages && h('p.empty', {}, L.noItems),

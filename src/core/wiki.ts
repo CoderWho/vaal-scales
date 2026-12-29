@@ -206,8 +206,8 @@ export function parseArticle(page: string, html: string): Article {
       if (into) art.sections.push(into)
     } else if (k !== info && !has(k, 'monster-box-frame') && !has(k, 'info-card') && !skipped(k)) flush(k)
   }
-  // Eşyanın giriş cümlesi başlıkta zaten yazan şeyi tekrarlar.
-  if (!art.isItem) art.lead = body.filter(b => b.kind === 'p' || b.kind === 'li').slice(0, 4)
+  // Eşyanın giriş cümlesi çoğunlukla başlığı tekrarlar; kutuda açıklama yoksa ne işe yaradığını o anlatır.
+  if (!art.isItem || !art.stats.some(s => /^(mod|gemdesc|currency)$/.test(s.tone))) art.lead = body.filter(b => b.kind === 'p' || b.kind === 'li').slice(0, 4)
   for (const s of art.sections) if (s.blocks.length > MAX_BLOCKS) { s.blocks.length = MAX_BLOCKS; s.cut = true }
   art.sections = art.sections.filter(s => s.blocks.length)
   const rank = (s: Section) => s.id === 'get' ? 0 : /drop|loot/.test(s.id) ? 1 : 2
@@ -259,6 +259,13 @@ export class ItemIndex {
     }
     return found.sort((a, b) => b.score - a.score || a.hit.entry.name.length - b.hit.entry.name.length || a.hit.entry.name.localeCompare(b.hit.entry.name))
       .slice(0, limit).map(f => f.hit)
+  }
+
+  /** Oyundan okunan eşyanın sayfası. Rare isimleri rastgeledir, o yüzden yalnızca unique ismi aranır. */
+  forItem(item: { rarity: string; name?: string; title: string; base: string }): IndexEntry | undefined {
+    const names = [item.rarity === 'Unique' ? item.name : undefined, item.title, item.base]
+    for (const n of names) { const hit = n && this.byName(n); if (hit) return hit }
+    return undefined
   }
 
   byName(name: string): IndexEntry | undefined {

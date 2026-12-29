@@ -47,7 +47,7 @@ export class Wiki {
   }
 
   article(page: string): Promise<Article> {
-    return cached(this.dir, `wiki-page-2-${encodeURIComponent(page).replace(/%/g, '~')}`, 3 * DAY, async () => {
+    return cached(this.dir, `wiki-page-3-${encodeURIComponent(page).replace(/%/g, '~')}`, 3 * DAY, async () => {
       const body = await api({ action: 'parse', page, prop: 'text', redirects: '1', disablelimitreport: '1', disabletoc: '1', disableeditsection: '1' })
       return parseArticle(String(body.parse.title), String(body.parse.text['*']))
     })

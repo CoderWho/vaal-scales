@@ -325,7 +325,7 @@ function settingsView(): Child[] {
     sel.value = value
     return h('label.setting', {}, h('span', {}, label), sel, hint ? h('small', {}, hint) : '')
   }
-  const key = (id: 'hotkey' | 'codexKey' | 'ratesKey') => h('button.key', {
+  const key = (id: 'hotkey' | 'infoKey' | 'codexKey' | 'ratesKey') => h('button.key', {
     onclick: (e: Event) => { const b = e.target as HTMLElement; b.textContent = L.pressKeys; b.classList.add('rec') },
     onkeydown: (e: KeyboardEvent) => {
       if (!(e.target as HTMLElement).classList.contains('rec')) return
@@ -335,7 +335,7 @@ function settingsView(): Child[] {
       if (!k) return
       if (!e.ctrlKey && !e.altKey) return toast(L.needsModifier)
       const combo = `${e.ctrlKey ? 'Ctrl+' : ''}${e.altKey ? 'Alt+' : ''}${e.shiftKey ? 'Shift+' : ''}${k}`
-      if (combo === panelKey || (['hotkey', 'codexKey', 'ratesKey'] as const).some(o => o !== id && s[o] === combo)) return toast(L.keyTaken)
+      if (combo === panelKey || (['hotkey', 'infoKey', 'codexKey', 'ratesKey'] as const).some(o => o !== id && s[o] === combo)) return toast(L.keyTaken)
       void save({ [id]: combo })
     },
   }, s[id])
@@ -345,6 +345,7 @@ function settingsView(): Child[] {
       pick(L.language, s.lang, LANGS, v => void save({ lang: v as Settings['lang'] })),
       pick(L.league, s.league, leagues.map(l => [l, l]), v => void save({ league: v })),
       h('div.setting', {}, h('span', {}, L.checkKey), key('hotkey')),
+      h('div.setting', {}, h('span', {}, L.infoKey), key('infoKey')),
       h('div.setting', {}, h('span', {}, L.codexKey), key('codexKey')),
       h('div.setting', {}, h('span', {}, L.ratesKey), key('ratesKey'), h('small', {}, L.panelHint(panelKey))),
       pick(L.status, s.status, [['securable', L.instant], ['available', L.available], ['any', L.any]], v => void save({ status: v as Settings['status'] })),
@@ -371,6 +372,12 @@ vaal.on('loading', (side: 'left' | 'right') => { ticket++; view = 'item'; curren
 vaal.on('toast', toast)
 vaal.on('settings', () => void openSettings())
 vaal.on('codex', () => openCodex())
+vaal.on('info', (p: { page?: string; query: string }) => {
+  view = 'codex'
+  if (p.page) codex.start(p.page); else codex.startWide(p.query)
+  render()
+  codex.focus()
+})
 vaal.on('rates', openRates)
 vaal.on('lang', (lang: Settings['lang']) => { applyLang(lang); if (!panel.hidden && (view !== 'item' || current)) render() })
 $('#veil').addEventListener('click', close)
