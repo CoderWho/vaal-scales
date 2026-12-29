@@ -1,0 +1,80 @@
+{
+  "name": "vaal-scales",
+  "productName": "Vaal Scales",
+  "version": "0.2.0",
+  "description": "Price check, item codex and exchange rate overlay for Path of Exile 2",
+  "private": true,
+  "type": "module",
+  "main": "out/main.cjs",
+  "scripts": {
+    "start": "npm run build && electron .",
+    "demo": "npm run build && electron . --demo",
+    "build": "node tools/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dist": "npm run build && electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-overlay-window": "^5.0.1",
+    "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/alegreya-sc": "^6.0.1",
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "license": "MIT",
+  "author": "CoderWho",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CoderWho/vaal-scales.git"
+  },
+  "build": {
+    "appId": "io.github.coderwho.vaalscales",
+    "productName": "Vaal Scales",
+    "artifactName": "Vaal-Scales-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**",
+      "!out/**/*.map",
+      "package.json",
+      "LICENSE",
+      "!**/prebuilds/{darwin,linux}*/**",
+      "!**/prebuilds/win32-arm64/**",
+      "!node_modules/uiohook-napi/{libuiohook,src}/**",
+      "!node_modules/electron-overlay-window/src/**"
+    ],
+    "npmRebuild": false,
+    "electronLanguages": [
+      "en-US",
+      "tr"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vaal Scales",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
