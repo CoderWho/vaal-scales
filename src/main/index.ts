@@ -17,6 +17,8 @@ import { Wiki, WIKI } from './wiki'
 
 // Overlay testi başka bir ada bağlanır; böylece açık olan gerçek oyuna asla dokunmaz.
 const GAME_TITLE = (!app.isPackaged && process.env.VAAL_TEST_TITLE) || 'Path of Exile 2'
+/** Hakkında sayfasındaki sabit bağlantılar. */
+const LINKS = ['https://github.com/CoderWho', 'https://github.com/CoderWho/vaal-scales', 'https://www.poe2wiki.net/', 'https://poe.ninja/']
 const PANEL_KEY = 'Ctrl+Alt+Shift+D'
 const demo = process.argv.includes('--demo')
 if (demo) app.setPath('userData', join(app.getPath('temp'), 'vaal-tartisi-demo'))
@@ -24,7 +26,7 @@ const first = app.requestSingleInstanceLock()
 if (!first) app.quit()
 if (process.platform === 'win32') app.setAppUserModelId('io.github.coderwho.vaalscales')
 
-type Page = 'settings' | 'codex' | 'rates'
+type Page = 'settings' | 'codex' | 'rates' | 'about'
 let win: BrowserWindow
 let desk: BrowserWindow | undefined // tepsiden açılan pencere
 let tray: Tray | undefined
@@ -127,6 +129,7 @@ function registerIpc(): void {
     if ((old.hotkey !== settings.hotkey || old.infoKey !== settings.infoKey || old.codexKey !== settings.codexKey || old.ratesKey !== settings.ratesKey) && OverlayController.targetHasFocus) registerKeys()
     return settings
   })
+  handle('version', () => app.getVersion())
   handle('lang', () => settings.lang)
   ipcMain.handle('close', e => {
     if (desk && e.sender === desk.webContents) desk.close()
@@ -141,7 +144,7 @@ function registerIpc(): void {
     return { league: settings.league, divineRate: market.divineRate, prices }
   })
   handle('open', (url: string) => {
-    if (!['https://www.pathofexile.com/trade2/', WIKI].some(p => String(url).startsWith(p))) throw new UserError(L.badLink)
+    if (!LINKS.includes(String(url)) && !['https://www.pathofexile.com/trade2/', WIKI].some(p => String(url).startsWith(p))) throw new UserError(L.badLink)
     return shell.openExternal(url)
   })
   handle('wiki:search', async (q: string) => (await wiki.index()).search(String(q).slice(0, 120)))
@@ -159,6 +162,7 @@ function updateTray(): void {
     { label: L.codex, accelerator: settings.codexKey, registerAccelerator: false, click: () => openDesk('codex') },
     { label: L.rates, accelerator: settings.ratesKey, registerAccelerator: false, click: () => openDesk('rates') },
     { label: L.settings, accelerator: PANEL_KEY, registerAccelerator: false, click: () => openDesk('settings') },
+    { label: L.about, click: () => openDesk('about') },
     { type: 'separator' },
     { label: L.quit, click: () => app.quit() },
   ]))

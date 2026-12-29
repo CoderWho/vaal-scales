@@ -49,6 +49,9 @@ const en = {
   // kurlar
   rates: 'Exchange Rates', ratesLoading: 'Fetching rates…', noRates: 'No exchange data for this league yet.', ratesFilter: 'Filter all currencies',
   amount: 'Amount', convertTo: 'Convert to', category: 'Category', name: 'Name', value: 'Value', week7: '7 days', ratesKey: 'Exchange Rates hotkey',
+  // hakkında
+  about: 'About', version: (v: string) => `Version ${v}`, tagline: 'Price check, item codex and exchange rates for Path of Exile 2.',
+  madeBy: 'Made by', source: 'Source code', sourceHint: 'Open source under the MIT License', thanks: 'Data from',
   // bildirimler ve hatalar
   unexpected: 'Something went wrong. Try checking the item again.',
   noItem: 'No item found under the cursor.', keyInUse: (k: string, p: string) => `${k} is used by another program. Change it in settings with ${p}.`,
@@ -105,6 +108,8 @@ const tr: Dict = {
   credit: 'Path of Exile 2 Wiki, CC BY-NC-SA 3.0', wikiPage: 'Wiki sayfası',
   rates: 'Kurlar', ratesLoading: 'Kurlar indiriliyor…', noRates: 'Bu lig için henüz takas verisi yok.', ratesFilter: 'Tüm currency\'lerde ara',
   amount: 'Miktar', convertTo: 'Çevrilecek birim', category: 'Kategori', name: 'Ad', value: 'Değer', week7: '7 gün', ratesKey: 'Kurlar kısayolu',
+  about: 'Hakkında', version: v => `Sürüm ${v}`, tagline: 'Path of Exile 2 için fiyat kontrolü, eşya rehberi ve kurlar.',
+  madeBy: 'Geliştiren', source: 'Kaynak kod', sourceHint: 'MIT lisansıyla açık kaynak', thanks: 'Veri kaynakları',
   unexpected: 'Beklenmeyen bir hata oluştu. Eşyayı tekrar kontrol etmeyi dene.',
   noItem: 'İmlecin altında eşya bulunamadı.', keyInUse: (k, p) => `${k} başka bir program tarafından kullanılıyor. ${p} ile ayarlardan değiştir.`,
   badLink: 'Bu bağlantı açılamaz.', needsAdmin: 'Oyun yönetici olarak çalışıyor. Vaal Tartısı\'nı da yönetici olarak başlat.',

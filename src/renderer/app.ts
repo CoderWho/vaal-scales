@@ -18,9 +18,9 @@ const panel = $('#panel'), toastBox = $('#toast'), tip = $('#tip')
 const mode = new URLSearchParams(location.search)
 const demo = mode.has('demo'), desk = mode.has('desk') // desk: tepsiden açılan, oyundan bağımsız pencere
 
-type View = 'item' | 'settings' | 'codex' | 'rates'
+type View = 'item' | 'settings' | 'codex' | 'rates' | 'about'
 let view: View = 'item'
-let before: Exclude<View, 'settings'> | undefined // ayarlar kapanınca dönülecek yer
+let before: Exclude<View, 'settings' | 'about'> | undefined // ayarlar kapanınca dönülecek yer
 let current: CheckPayload | undefined
 let trade: Trade = { state: 'idle' }
 let dirty = false // filtre değişti ama yeniden aranmadı
@@ -58,7 +58,7 @@ function render(): void {
   const scroll = panel.querySelector('.body')?.scrollTop ?? 0
   const typing = view === 'codex' && codex.focused, box = view === 'rates' ? rates.focused : undefined
   panel.dataset.view = view
-  const kids = (view === 'settings' ? settingsView() : view === 'codex' ? codex.view([nav(), toolbar()], toolbar()) : view === 'rates' ? rates.view([nav(), toolbar()]) : itemView()).filter((c): c is Node | string => !!c)
+  const kids = (view === 'settings' ? settingsView() : view === 'about' ? aboutView() : view === 'codex' ? codex.view([nav(), toolbar()], toolbar()) : view === 'rates' ? rates.view([nav(), toolbar()]) : itemView()).filter((c): c is Node | string => !!c)
   panel.replaceChildren(...['tl', 'tr', 'bl', 'br'].map(c => svg(CORNER, `corner ${c}`)), ...kids)
   const body = panel.querySelector('.body')
   if (body && view !== 'codex') body.scrollTop = scroll
@@ -304,7 +304,7 @@ async function openSettings(): Promise<void> {
   const res = await vaal.call<NonNullable<typeof config>>('settings:get')
   if (!res.ok) return toast(res.error)
   config = res.data
-  if (view !== 'settings') before = panel.hidden ? undefined : view
+  if (view !== 'settings' && view !== 'about') before = panel.hidden ? undefined : view
   view = 'settings'
   open((panel.dataset.side as 'left') || 'right')
   render()
@@ -350,8 +350,32 @@ function settingsView(): Child[] {
       h('div.setting', {}, h('span', {}, L.ratesKey), key('ratesKey'), h('small', {}, L.panelHint(panelKey))),
       pick(L.status, s.status, [['securable', L.instant], ['available', L.available], ['any', L.any]], v => void save({ status: v as Settings['status'] })),
       pick(L.tolerance, String(s.tolerance), [0, 5, 10, 15, 20, 30].map(n => [String(n), n ? L.below(n) : L.exact]), v => void save({ tolerance: Number(v) }), L.toleranceHint),
-      h('p.source', {}, 'This product isn\'t affiliated with or endorsed by Grinding Gear Games in any way.')),
-    h('footer', {}, h('button.primary', { onclick: () => { if (before) { view = before; render() } else close() } }, L.done)),
+    ),
+    h('footer', {}, h('button.primary', { onclick: () => { if (before) { view = before; render() } else close() } }, L.done), h('button.quiet', { onclick: () => void openAbout() }, L.about)),
+  ]
+}
+
+// --- hakkında ---
+let version = ''
+async function openAbout(): Promise<void> {
+  const res = await vaal.call<string>('version')
+  version = res.ok ? res.data : ''
+  view = 'about'
+  open((panel.dataset.side as 'left') || 'right')
+  render()
+}
+
+function aboutView(): Child[] {
+  const link = (cls: string, url: string, ...kids: Child[]) => h(`button.${cls}`, { onclick: () => void vaal.call('open', url), title: url, lang: 'en' }, ...kids)
+  return [
+    h('header.plate', {}, nav(), toolbar(), h('h1', {}, L.about)),
+    h('div.body.about', {},
+      h('img', { src: 'icon.png', alt: '', width: 112, height: 112 }),
+      h('h2', {}, L.app), version ? h('p.note', {}, L.version(version)) : '', h('p', {}, L.tagline),
+      link('card', 'https://github.com/CoderWho', h('small', { lang: document.documentElement.lang }, L.madeBy), h('b', {}, 'CoderWho'), h('span', {}, 'github.com/CoderWho')),
+      link('card', 'https://github.com/CoderWho/vaal-scales', h('small', { lang: document.documentElement.lang }, L.source), h('b', {}, 'vaal-scales'), h('span', { lang: document.documentElement.lang }, L.sourceHint)),
+      h('p.source', {}, `${L.thanks} `, link('link', 'https://www.poe2wiki.net/', 'Path of Exile 2 Wiki'), ' (CC BY-NC-SA 3.0), ', link('link', 'https://poe.ninja/', 'poe.ninja')),
+      h('p.source', { lang: 'en' }, 'This product isn\'t affiliated with or endorsed by Grinding Gear Games in any way.')),
   ]
 }
 
@@ -379,6 +403,7 @@ vaal.on('info', (p: { page?: string; query: string }) => {
   codex.focus()
 })
 vaal.on('rates', openRates)
+vaal.on('about', () => void openAbout())
 vaal.on('lang', (lang: Settings['lang']) => { applyLang(lang); if (!panel.hidden && (view !== 'item' || current)) render() })
 $('#veil').addEventListener('click', close)
 addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close() })
@@ -408,5 +433,5 @@ void vaal.call<Settings['lang']>('lang').then(r => {
   if (!desk) return
   document.body.classList.add('desk')
   const first = mode.get('desk')
-  if (first === 'settings') void openSettings(); else if (first === 'rates') openRates(); else openCodex()
+  if (first === 'settings') void openSettings(); else if (first === 'rates') openRates(); else if (first === 'about') void openAbout(); else openCodex()
 })

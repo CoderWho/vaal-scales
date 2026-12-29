@@ -143,3 +143,8 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin-botto
 /* --- tepsiden açılan pencere: panel pencerenin kendisidir, başlıktan sürüklenir --- */
 .desk #panel, .desk #panel[data-view] { inset: 12px; translate: 0; width: auto; height: auto; max-width: none; max-height: none; box-shadow: 0 0 0 4px var(--carve), 0 0 0 5px var(--brass-dim); }
 .desk #panel > .body { flex: 1; } .desk .plate { -webkit-app-region: drag; } .desk .plate button { -webkit-app-region: no-drag; }
+
+/* --- hakkında --- */
+.about { text-align: center; padding-top: 24px; padding-bottom: 20px; } .about h2 { font-size: 30px; margin-top: 8px; } .about > p:not(.source, .note) { margin: 10px 0 18px; }
+.card { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; width: 100%; margin-bottom: 10px; padding: 11px 16px; text-align: left; background: var(--carve); border: 1px solid var(--brass-dim); } .card:hover { border-color: var(--patina); }
+.card small { grid-column: 1 / -1; color: var(--ash); font-size: 14px; } .card b { font: 700 21px var(--display); color: var(--brass); } .card span { align-self: center; color: var(--patina); font-size: 15px; }

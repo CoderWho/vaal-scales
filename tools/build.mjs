@@ -9,4 +9,5 @@ await Promise.all([
   build({ ...common, entryPoints: ['src/renderer/app.ts', 'src/renderer/style.css'], outdir: 'out/renderer', format: 'iife', target: 'chrome130', loader: { '.woff2': 'file', '.woff': 'empty' } }),
   cp('src/renderer/index.html', 'out/renderer/index.html'),
   cp('assets/icon.ico', 'out/icon.ico'),
+  cp('assets/icon.png', 'out/renderer/icon.png'),
 ])
