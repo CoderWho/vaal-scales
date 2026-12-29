@@ -124,9 +124,10 @@ const tr: Dict = {
 }
 
 export const LANGS: Array<[Lang, string]> = [['en', 'English'], ['tr', 'Türkçe']]
+const DICTS: Record<Lang, Dict> = { en, tr }
 /** Etkin sözlük. setLang değiştirir, içe aktaranlar canlı bağla güncelini görür. */
 export let L: Dict = en
-export function setLang(lang: Lang): void { L = lang === 'tr' ? tr : en }
+export function setLang(lang: Lang): void { L = DICTS[lang] ?? en }
 
 /** Uygulamanın kendi ürettiği satırlar dile göre yazılır; oyun modları her zaman İngilizce kalır. */
 export function rowLabel(r: { key: string; kind: string; label: string; value?: number }): string {

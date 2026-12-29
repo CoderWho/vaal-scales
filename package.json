@@ -51,6 +51,16 @@
       "!node_modules/uiohook-napi/{libuiohook,src}/**",
       "!node_modules/electron-overlay-window/src/**"
     ],
+    "extraFiles": [
+      {
+        "from": "licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      }
+    ],
     "npmRebuild": false,
     "electronLanguages": [
       "en-US",
