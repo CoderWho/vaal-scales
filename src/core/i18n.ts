@@ -1,4 +1,4 @@
-export type Lang = 'en' | 'tr'
+export type Lang = 'en' | 'de' | 'tr'
 
 const en = {
   locale: 'en-US',
@@ -52,6 +52,12 @@ const en = {
   // hakkında
   about: 'About', version: (v: string) => `Version ${v}`, tagline: 'Price check, item codex and exchange rates for Path of Exile 2.',
   madeBy: 'Made by', source: 'Source code', sourceHint: 'Open source under the MIT License', thanks: 'Data from',
+  // güncelleme
+  updates: 'Check for updates', updatesOn: 'Every time it starts', updatesOff: 'Only when I ask', updatesHint: 'Nothing is installed until you choose to.',
+  checkNow: 'Check for updates', checking: 'Checking for updates…', latest: 'You have the latest version.', newVersion: (v: string) => `Version ${v} is available`,
+  update: 'Update', updateTo: (v: string) => `Update to version ${v}`, updateHint: 'The app closes briefly and starts again. Your settings are kept.',
+  downloading: (n: number) => `Downloading… ${n}%`, installing: 'Installing…', checkFailed: 'Could not check for updates.', updateFailed: 'The update failed. Your current version keeps working.',
+  updateNews: (v: string) => `Version ${v} is available. Click here to update.`, updateToast: (v: string) => `Version ${v} is available. Update from the tray icon.`,
   // bildirimler ve hatalar
   unexpected: 'Something went wrong. Try checking the item again.',
   noItem: 'No item found under the cursor.', keyInUse: (k: string, p: string) => `${k} is used by another program. Change it in settings with ${p}.`,
@@ -110,6 +116,11 @@ const tr: Dict = {
   amount: 'Miktar', convertTo: 'Çevrilecek birim', category: 'Kategori', name: 'Ad', value: 'Değer', week7: '7 gün', ratesKey: 'Kurlar kısayolu',
   about: 'Hakkında', version: v => `Sürüm ${v}`, tagline: 'Path of Exile 2 için fiyat kontrolü, eşya rehberi ve kurlar.',
   madeBy: 'Geliştiren', source: 'Kaynak kod', sourceHint: 'MIT lisansıyla açık kaynak', thanks: 'Veri kaynakları',
+  updates: 'Güncelleme kontrolü', updatesOn: 'Her açılışta', updatesOff: 'Yalnızca ben isteyince', updatesHint: 'Sen seçmeden hiçbir şey kurulmaz.',
+  checkNow: 'Güncellemeleri denetle', checking: 'Güncellemeler denetleniyor…', latest: 'En son sürümü kullanıyorsun.', newVersion: v => `Sürüm ${v} çıktı`,
+  update: 'Güncelle', updateTo: v => `Sürüm ${v} için güncelle`, updateHint: 'Uygulama kısa süre kapanıp yeniden açılır. Ayarların korunur.',
+  downloading: n => `İndiriliyor… %${n}`, installing: 'Kuruluyor…', checkFailed: 'Güncellemeler denetlenemedi.', updateFailed: 'Güncelleme başarısız oldu. Şimdiki sürümün çalışmaya devam ediyor.',
+  updateNews: v => `Sürüm ${v} çıktı. Güncellemek için buraya tıkla.`, updateToast: v => `Sürüm ${v} çıktı. Tepsi ikonundan güncelleyebilirsin.`,
   unexpected: 'Beklenmeyen bir hata oluştu. Eşyayı tekrar kontrol etmeyi dene.',
   noItem: 'İmlecin altında eşya bulunamadı.', keyInUse: (k, p) => `${k} başka bir program tarafından kullanılıyor. ${p} ile ayarlardan değiştir.`,
   badLink: 'Bu bağlantı açılamaz.', needsAdmin: 'Oyun yönetici olarak çalışıyor. Vaal Tartısı\'nı da yönetici olarak başlat.',
@@ -123,8 +134,69 @@ const tr: Dict = {
   wikiDown: s => `Wiki yanıt vermedi (${s}).`,
 }
 
-export const LANGS: Array<[Lang, string]> = [['en', 'English'], ['tr', 'Türkçe']]
-const DICTS: Record<Lang, Dict> = { en, tr }
+const de: Dict = {
+  locale: 'de-DE',
+  app: 'Vaal Scales',
+  pct: n => `${n} %`,
+  reading: 'Gegenstand wird gelesen…', settings: 'Einstellungen', close: 'Schließen (Esc)', codex: 'Item-Kodex', panelLabel: 'Preisprüfung',
+  itemInfo: 'Diesen Gegenstand im Kodex öffnen',
+  quality: n => `${n} % Qualität`, unidentified: 'Nicht identifiziert',
+  each: 'Preis pro Stück', stack: n => `Stapel mit ${n}`, week: 'Letzte 7 Tage', trend: 'Preisverlauf',
+  ninja: 'Daten der Währungsbörse von poe.ninja, höchstens 30 Minuten alt.',
+  weighing: 'Angebote werden abgewogen…', retryIn: s => `Neue Suche in ${s} s`, retry: 'Erneut versuchen',
+  noMatch: 'Keine passenden Angebote', noMatchHint: 'Schalte ein paar Mods aus oder senke die Mindestwerte.', relax: 'Filter lockern',
+  noPrice: 'Preis unbekannt', noPriceHint: 'Die Angebote nutzen eine Währung ohne bekannten Kurs.',
+  few: n => `Nur ${n} ${String(n) === '1' ? 'Angebot' : 'Angebote'}, daher nur eine grobe Schätzung.`,
+  cheapest: n => `Aus den ${n} günstigsten Angeboten`, dropped: n => `${n} verdächtige ausgeschlossen`,
+  droppedWhy: m => `Nicht in der Schätzung: kostet weniger als die Hälfte des Medians (${m}). Vielleicht ein Preisfehler oder Köder.`,
+  spread: 'Verteilung der Angebotspreise', scope: 'Suchbereich', anyBase: 'Alle Basistypen',
+  hideRest: 'Übrige ausblenden', moreFilters: n => `${n} weitere Filter`,
+  unmatched: 'Mod nicht in der Suche: ', roll: n => `Wurf: ${n} %`, min: 'min.', max: 'max.', total: 'gesamt',
+  listings: 'Angebote', online: 'Online', offline: 'Offline',
+  search: 'Suchen', searchAgain: 'Erneut suchen', openSite: 'Auf Website öffnen',
+  minutes: ' Min.', hours: ' Std.', days: ' T.',
+  props: {
+    ...en.props, dps: 'DPS gesamt', pdps: 'Physischer DPS', edps: 'Elementarer DPS', aps: 'Angriffe pro Sekunde', crit: 'Kritische Trefferchance', reload_time: 'Nachladezeit',
+    block: 'Blockchance', ilvl: 'Gegenstandsstufe', gem_level: 'Gemmenstufe', quality: 'Qualität', rune_sockets: 'Runenfassungen',
+  },
+  uses: n => `Noch ${n}-mal verwendbar`,
+  totalRes: n => `+${n}% Elemental Resistance gesamt`, totalLife: n => `+${n} maximum Life gesamt`,
+  language: 'Sprache', league: 'Liga', checkKey: 'Tastenkürzel: Preisprüfung', infoKey: 'Tastenkürzel: Gegenstand unter dem Mauszeiger nachschlagen', codexKey: 'Tastenkürzel: Item-Kodex',
+  panelHint: k => `${k} öffnet diese Einstellungen im Spiel.`,
+  pressKeys: 'Tasten drücken…', needsModifier: 'Das Tastenkürzel braucht Strg oder Alt.', keyTaken: 'Dieses Tastenkürzel wird in der App schon verwendet.',
+  status: 'Angebotsart', instant: 'Sofortkauf', available: 'Sofortkauf + Verkäufer online', any: 'Alle',
+  tolerance: 'Mod-Toleranz', exact: 'Exakt', below: n => `Bis zu ${n} % niedriger`, toleranceHint: 'Um so viel niedriger beginnen die Mindestwerte bei der nächsten Prüfung.',
+  done: 'Fertig',
+  demo: 'Wähle ein Beispiel oder füge einen im Spiel mit Strg+Alt+C kopierten Gegenstand ein (Strg+V).',
+  codexPlaceholder: 'Gegenstand, Mod oder Basistyp (Englisch)', codexHint: 'Suche einen Gegenstand und sieh seine Werte, wo er fällt und wie du ihn bekommst.',
+  codexLoading: 'Gegenstandsliste wird geladen…', noItems: 'Kein passender Gegenstand.', searchWiki: q => `Bosse und andere Seiten nach „${q}“ durchsuchen`,
+  wikiNone: 'Das Wiki hat dazu keine Seite.', back: 'Zurück', openWiki: 'Im Wiki öffnen', pageLoading: 'Seite wird geöffnet…',
+  whereToGet: 'Fundorte', recipes: 'Rezepte', moreOnWiki: 'Der Rest steht auf der Wiki-Seite.', emptyPage: 'Diese Seite enthält nichts, was hier angezeigt werden kann. Öffne sie im Wiki.',
+  credit: 'Path of Exile 2 Wiki, CC BY-NC-SA 3.0', wikiPage: 'Wiki-Seite',
+  rates: 'Wechselkurse', ratesLoading: 'Kurse werden geladen…', noRates: 'Für diese Liga gibt es noch keine Handelsdaten.', ratesFilter: 'Alle Währungen filtern',
+  amount: 'Menge', convertTo: 'Umrechnen in', category: 'Kategorie', name: 'Name', value: 'Wert', week7: '7 Tage', ratesKey: 'Tastenkürzel: Wechselkurse',
+  about: 'Über', version: v => `Version ${v}`, tagline: 'Preisprüfung, Item-Kodex und Wechselkurse für Path of Exile 2.',
+  madeBy: 'Entwickelt von', source: 'Quellcode', sourceHint: 'Open Source unter der MIT-Lizenz', thanks: 'Daten von',
+  updates: 'Nach Updates suchen', updatesOn: 'Bei jedem Start', updatesOff: 'Nur manuell', updatesHint: 'Installiert wird erst, wenn du es auswählst.',
+  checkNow: 'Nach Updates suchen', checking: 'Suche nach Updates…', latest: 'Du hast die neueste Version.', newVersion: v => `Version ${v} ist verfügbar`,
+  update: 'Aktualisieren', updateTo: v => `Auf Version ${v} aktualisieren`, updateHint: 'Die App schließt sich kurz und startet wieder. Deine Einstellungen bleiben erhalten.',
+  downloading: n => `Wird heruntergeladen… ${n} %`, installing: 'Wird installiert…', checkFailed: 'Die Suche nach Updates ist fehlgeschlagen.', updateFailed: 'Das Update ist fehlgeschlagen. Deine jetzige Version läuft weiter.',
+  updateNews: v => `Version ${v} ist verfügbar. Zum Aktualisieren hier klicken.`, updateToast: v => `Version ${v} ist verfügbar. Aktualisieren kannst du über das Tray-Symbol.`,
+  unexpected: 'Etwas ist schiefgelaufen. Prüfe den Gegenstand noch einmal.',
+  noItem: 'Kein Gegenstand unter dem Mauszeiger gefunden.', keyInUse: (k, p) => `${k} wird von einem anderen Programm verwendet. Ändere es mit ${p} in den Einstellungen.`,
+  badLink: 'Dieser Link kann nicht geöffnet werden.', needsAdmin: 'Das Spiel läuft als Administrator. Starte auch Vaal Scales als Administrator.',
+  ready: (k, i) => `Vaal Scales ist bereit. Über einem Gegenstand zeigt ${k} den Preis und ${i}, was er bewirkt.`,
+  quit: 'Beenden',
+  running: k => `Wartet im Infobereich auf Path of Exile 2. Drücke im Spiel ${k} über einem Gegenstand.`,
+  notItem: 'Dieser Text sieht nicht nach einem PoE-2-Gegenstand aus. Das Spiel muss auf Englisch gestellt sein.', noName: 'Der Name des Gegenstands konnte nicht gelesen werden.',
+  offlineError: 'Server nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.',
+  siteRefused: m => `Die Handelsseite hat die Suche abgelehnt: ${m}`, siteDown: s => `Die Handelsseite hat nicht geantwortet (${s}).`,
+  tooFast: 'Das Suchlimit der Handelsseite ist erreicht.', dataFailed: s => `Handelsdaten konnten nicht geladen werden (${s}).`,
+  wikiDown: s => `Das Wiki hat nicht geantwortet (${s}).`,
+}
+
+export const LANGS: Array<[Lang, string]> = [['en', 'English'], ['de', 'Deutsch'], ['tr', 'Türkçe']]
+export const DICTS: Record<Lang, Dict> = { en, de, tr }
 /** Etkin sözlük. setLang değiştirir, içe aktaranlar canlı bağla güncelini görür. */
 export let L: Dict = en
 export function setLang(lang: Lang): void { L = DICTS[lang] ?? en }

@@ -1,7 +1,7 @@
 import { L, LANGS, rowLabel, setLang } from '../core/i18n'
 import { round } from '../core/parser'
 import { verdict } from '../core/price'
-import type { CheckPayload, FilterRow, Listing, MarketPrice, Reply, SearchResult, Settings } from '../core/types'
+import type { CheckPayload, FilterRow, Listing, MarketPrice, Reply, SearchResult, Settings, UpdateInfo } from '../core/types'
 import { samples } from '../../tests/samples'
 import { Codex } from './codex'
 import { h, svg, type Child } from './dom'
@@ -350,6 +350,7 @@ function settingsView(): Child[] {
       h('div.setting', {}, h('span', {}, L.ratesKey), key('ratesKey'), h('small', {}, L.panelHint(panelKey))),
       pick(L.status, s.status, [['securable', L.instant], ['available', L.available], ['any', L.any]], v => void save({ status: v as Settings['status'] })),
       pick(L.tolerance, String(s.tolerance), [0, 5, 10, 15, 20, 30].map(n => [String(n), n ? L.below(n) : L.exact]), v => void save({ tolerance: Number(v) }), L.toleranceHint),
+      pick(L.updates, s.updates ? '1' : '', [['1', L.updatesOn], ['', L.updatesOff]], v => void save({ updates: !!v }), L.updatesHint),
     ),
     h('footer', {}, h('button.primary', { onclick: () => { if (before) { view = before; render() } else close() } }, L.done), h('button.quiet', { onclick: () => void openAbout() }, L.about)),
   ]
@@ -357,12 +358,26 @@ function settingsView(): Child[] {
 
 // --- hakkında ---
 let version = ''
+let update: UpdateInfo = { state: 'off' }
 async function openAbout(): Promise<void> {
   const res = await vaal.call<string>('version')
   version = res.ok ? res.data : ''
+  const u = await vaal.call<UpdateInfo>('update:get')
+  if (u.ok) update = u.data
   view = 'about'
   open((panel.dataset.side as 'left') || 'right')
   render()
+}
+
+function updateView(): HTMLElement | string {
+  const { state, version: next = '', percent = 0 } = update
+  const button = (cls: string, call: string, text: string) => h(`button.${cls}`, { onclick: () => void vaal.call(call) }, text)
+  if (state === 'off') return ''
+  if (state === 'available') return h('section.update.new', {}, h('b', {}, L.newVersion(next)), h('p.note', {}, L.updateHint), button('primary', 'update:install', L.update))
+  if (state === 'failed') return h('section.update', {}, h('p', {}, L.updateFailed), button('quiet', 'update:install', L.retry))
+  if (state === 'downloading') return h('section.update', {}, h('p', {}, L.downloading(percent)), h('div.progress', { role: 'progressbar', 'aria-valuenow': percent, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': L.updateTo(next) }, h('i', { style: `width:${percent}%` })))
+  if (state === 'installing' || state === 'checking') return h('section.update', {}, h('p', {}, L[state]))
+  return h('section.update', {}, state === 'latest' || state === 'checkFailed' ? h('p.note', {}, L[state]) : '', button('quiet', 'update:check', state === 'checkFailed' ? L.retry : L.checkNow))
 }
 
 function aboutView(): Child[] {
@@ -371,7 +386,7 @@ function aboutView(): Child[] {
     h('header.plate', {}, nav(), toolbar(), h('h1', {}, L.about)),
     h('div.body.about', {},
       h('img', { src: 'icon.png', alt: '', width: 112, height: 112 }),
-      h('h2', {}, L.app), version ? h('p.note', {}, L.version(version)) : '', h('p', {}, L.tagline),
+      h('h2', {}, L.app), version ? h('p.note', {}, L.version(version)) : '', h('p', {}, L.tagline), updateView(),
       link('card', 'https://github.com/CoderWho', h('small', { lang: document.documentElement.lang }, L.madeBy), h('b', {}, 'CoderWho'), h('span', {}, 'github.com/CoderWho')),
       link('card', 'https://github.com/CoderWho/vaal-scales', h('small', { lang: document.documentElement.lang }, L.source), h('b', {}, 'vaal-scales'), h('span', { lang: document.documentElement.lang }, L.sourceHint)),
       h('p.source', {}, `${L.thanks} `, link('link', 'https://www.poe2wiki.net/', 'Path of Exile 2 Wiki'), ' (CC BY-NC-SA 3.0), ', link('link', 'https://poe.ninja/', 'poe.ninja')),
@@ -404,6 +419,7 @@ vaal.on('info', (p: { page?: string; query: string }) => {
 })
 vaal.on('rates', openRates)
 vaal.on('about', () => void openAbout())
+vaal.on('update', (u: UpdateInfo) => { update = u; if (view === 'about' && !panel.hidden) render() })
 vaal.on('lang', (lang: Settings['lang']) => { applyLang(lang); if (!panel.hidden && (view !== 'item' || current)) render() })
 $('#veil').addEventListener('click', close)
 addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close() })

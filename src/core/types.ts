@@ -93,10 +93,14 @@ export interface Settings {
   ratesKey: string
   status: 'securable' | 'available' | 'any'
   tolerance: number // % olarak, mod alt sınırı ne kadar gevşetilsin
+  updates: boolean // açılışta yeni sürüme bakılsın mı
 }
 
 export type CheckPayload =
   | { ok: true; model: CheckModel; market?: MarketPrice; side: 'left' | 'right'; divineRate: number }
   | { ok: false; error: string; side: 'left' | 'right' }
+
+export type UpdateState = 'off' | 'idle' | 'checking' | 'latest' | 'available' | 'checkFailed' | 'downloading' | 'installing' | 'failed'
+export interface UpdateInfo { state: UpdateState; version?: string; percent?: number }
 
 export type Reply<T> = { ok: true; data: T } | { ok: false; error: string; retryIn?: number }

@@ -3,7 +3,7 @@ import { dirname } from 'node:path'
 import { LANGS } from '../core/i18n'
 import type { Settings } from '../core/types'
 
-export const DEFAULTS: Settings = { lang: 'en', league: '', hotkey: 'Ctrl+D', infoKey: 'Ctrl+Shift+W', codexKey: 'Ctrl+Shift+F', ratesKey: 'Ctrl+Shift+E', status: 'securable', tolerance: 10 }
+export const DEFAULTS: Settings = { lang: 'en', league: '', hotkey: 'Ctrl+D', infoKey: 'Ctrl+Shift+W', codexKey: 'Ctrl+Shift+F', ratesKey: 'Ctrl+Shift+E', status: 'securable', tolerance: 10, updates: true }
 /** En az bir Ctrl/Alt ister: tek harfli kısayol oyunun kendi tuşlarını yutardı. */
 export const HOTKEY = /^(?=.*(?:Ctrl|Alt)\+)(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:[A-Z0-9]|F(?:[1-9]|1[0-2]))$/
 
@@ -20,6 +20,7 @@ export function clean(input: Partial<Settings>, base: Settings): Settings {
     ratesKey: clash ? base.ratesKey : ratesKey,
     status: (['securable', 'available', 'any'] as const).find(s => s === input.status) ?? base.status,
     tolerance: Number.isFinite(input.tolerance) ? Math.min(50, Math.max(0, Math.round(input.tolerance!))) : base.tolerance,
+    updates: typeof input.updates === 'boolean' ? input.updates : base.updates,
   }
 }
 

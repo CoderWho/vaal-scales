@@ -13,6 +13,7 @@ import { UserError } from './http'
 import { Market } from './market'
 import { clean, readSettings, writeSettings } from './settings'
 import { loadTradeData, search } from './trade'
+import { Updater, type Feed } from './update'
 import { Wiki, WIKI } from './wiki'
 
 // Overlay testi başka bir ada bağlanır; böylece açık olan gerçek oyuna asla dokunmaz.
@@ -34,6 +35,8 @@ let settings: Settings
 let engine: Promise<{ bases: BaseIndex; stats: StatIndex; leagues: string[] }> | undefined
 let market: Market
 let wiki: Wiki
+let updater: Updater
+let told: string | undefined // haberi verilen yeni sürüm
 
 const settingsFile = () => join(app.getPath('userData'), 'settings.json')
 const send = (channel: string, payload: unknown) => { if (!win.isDestroyed()) win.webContents.send(channel, payload) }
@@ -130,6 +133,9 @@ function registerIpc(): void {
     return settings
   })
   handle('version', () => app.getVersion())
+  handle('update:get', () => updater.info)
+  handle('update:check', () => updater.check())
+  handle('update:install', () => updater.install())
   handle('lang', () => settings.lang)
   ipcMain.handle('close', e => {
     if (desk && e.sender === desk.webContents) desk.close()
@@ -158,7 +164,9 @@ function registerIpc(): void {
 
 function updateTray(): void {
   tray?.setToolTip(L.app)
+  const { state, version } = updater.info
   tray?.setContextMenu(Menu.buildFromTemplate([
+    ...(version && (state === 'available' || state === 'failed') ? [{ label: L.updateTo(version), click: () => { openDesk('about'); void updater.install() } }, { type: 'separator' as const }] : []),
     { label: L.codex, accelerator: settings.codexKey, registerAccelerator: false, click: () => openDesk('codex') },
     { label: L.rates, accelerator: settings.ratesKey, registerAccelerator: false, click: () => openDesk('rates') },
     { label: L.settings, accelerator: PANEL_KEY, registerAccelerator: false, click: () => openDesk('settings') },
@@ -184,6 +192,24 @@ function load(w: BrowserWindow, query: Record<string, string>): void {
   void w.loadFile(join(__dirname, 'renderer', 'index.html'), { query })
 }
 const web = () => ({ preload: join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false })
+
+/** Güncelleme yalnızca kurulu uygulamada çalışır; kaynaktan açılan kopya kendini değiştirmez. */
+function createUpdater(): Updater {
+  let feed: Feed | undefined
+  if (app.isPackaged && !demo) {
+    const { autoUpdater } = require('electron-updater') as typeof import('electron-updater')
+    autoUpdater.logger = null
+    feed = autoUpdater as unknown as Feed
+  }
+  return new Updater(feed, info => {
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.send('update', info)
+    if (info.state !== 'downloading') updateTray()
+    if (info.state !== 'available' || !info.version || told === info.version) return
+    told = info.version
+    tray?.displayBalloon({ title: L.app, content: L.updateNews(info.version), icon: ICON })
+    if (OverlayController.targetHasFocus) send('toast', L.updateToast(info.version))
+  })
+}
 
 const announce = () => tray?.displayBalloon({ title: L.app, content: L.running(settings.hotkey), icon: ICON })
 
@@ -211,6 +237,7 @@ void app.whenReady().then(() => {
   setLang(settings.lang)
   market = new Market(join(app.getPath('userData'), 'cache'))
   wiki = new Wiki(join(app.getPath('userData'), 'cache'))
+  updater = createUpdater()
   registerIpc()
   createWindow()
   wiki.index().catch(e => console.error('Eşya listesi yüklenemedi:', e))
@@ -220,9 +247,11 @@ void app.whenReady().then(() => {
   tray = new Tray(ICON)
   updateTray()
   tray.on('click', () => openDesk('codex'))
-  tray.on('balloon-click', () => openDesk('settings'))
+  tray.on('balloon-click', () => openDesk(told ? 'about' : 'settings'))
   app.on('second-instance', announce)
   announce()
+  // Açılış bildirimi okunsun diye biraz beklenir.
+  if (settings.updates) setTimeout(() => void updater.check(true), 10_000)
   win.webContents.once('did-finish-load', () => {
     OverlayController.events.on('attach', (e: { hasAccess?: boolean }) => {
       registerKeys()

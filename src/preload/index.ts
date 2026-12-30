@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
-const events = ['check', 'loading', 'toast', 'settings', 'codex', 'rates', 'lang', 'info', 'about'] as const
-const calls = ['search', 'paste', 'settings:get', 'settings:set', 'close', 'open', 'lang', 'rates', 'version', 'wiki:search', 'wiki:find', 'wiki:page'] as const
+const events = ['check', 'loading', 'toast', 'settings', 'codex', 'rates', 'lang', 'info', 'about', 'update'] as const
+const calls = ['search', 'paste', 'settings:get', 'settings:set', 'close', 'open', 'lang', 'rates', 'version', 'update:get', 'update:check', 'update:install', 'wiki:search', 'wiki:find', 'wiki:page'] as const
 
 contextBridge.exposeInMainWorld('vaal', {
   on: (name: (typeof events)[number], fn: (payload: unknown) => void) => {
